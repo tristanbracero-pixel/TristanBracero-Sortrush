@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SortRush — Categorization Race</title>
+  <link rel="stylesheet" href="/stylesheets/sortrush.css">
+</head>
+<body>
+
+  <!-- ============ MENU ============ -->
+  <section id="menu" class="screen active">
+    <h1 class="logo">Sort<span>Rush</span></h1>
+    <p class="tagline">The 1-vs-1 categorization race. Drag items into the right bin and hit 100% first!</p>
+
+    <div class="card">
+      <label class="field">Your name
+        <input id="nameInput" maxlength="14" value="Player" autocomplete="off">
+      </label>
+
+      <h3>Category</h3>
+      <div class="choices" id="modeChoices">
+        <button class="choice selected" data-mode="recycle">♻️ Recycling vs Trash</button>
+        <button class="choice" data-mode="shapes">🔴 Red vs Blue 🔵</button>
+        <button class="choice" data-mode="food">🍎 Fruit vs Veggie 🥕</button>
+      </div>
+
+      <h3>Opponent</h3>
+      <div class="choices" id="oppChoices">
+        <button class="choice selected" data-opp="cpu">🤖 CPU</button>
+        <button class="choice" data-opp="link">🌐 Online player</button>
+      </div>
+
+      <div id="cpuOpts" class="opts">
+        <label class="field">Difficulty
+          <select id="difficultySelect">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="linkOpts" class="opts" hidden>
+        <label class="field">Room code
+          <input id="roomInput" maxlength="8" value="ROOM1" autocomplete="off">
+        </label>
+        <p class="hint">Both players open this server's address (same Wi-Fi/LAN works), enter the same room code, and press Play. The first to join is the host and picks the category.</p>
+      </div>
+
+      <button id="playBtn" class="primary">Play</button>
+    </div>
+  </section>
+
+  <!-- ============ LOBBY ============ -->
+  <section id="lobby" class="screen">
+    <div class="card center">
+      <h2>Room <span id="lobbyRoom" class="code"></span></h2>
+      <p id="lobbyStatus" class="status">Waiting for an opponent to join…</p>
+      <div class="spinner" id="lobbySpinner"></div>
+      <p id="lobbyMode" class="hint"></p>
+      <button id="lobbyStartBtn" class="primary" hidden>Start race</button>
+      <button id="lobbyBackBtn" class="secondary">Back</button>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" class="screen">
+    <!-- Real-time tracker: two side-by-side progress bars -->
+    <header class="tracker">
+      <div class="racer me">
+        <div class="racer-head"><span id="meName">You</span><span id="mePct">0%</span></div>
+        <div class="bar"><div class="fill" id="meFill"></div></div>
+        <div class="racer-sub" id="meCount">0 / 20</div>
+      </div>
+      <div class="vs">
+        <div>VS</div>
+        <div id="timer" class="timer">0.0s</div>
+      </div>
+      <div class="racer opp">
+        <div class="racer-head"><span id="oppName">Opponent</span><span id="oppPct">0%</span></div>
+        <div class="bar"><div class="fill" id="oppFill"></div></div>
+        <div class="racer-sub" id="oppCount">0 / 20</div>
+      </div>
+    </header>
+
+    <div class="belt-wrap">
+      <div class="belt" id="belt"></div>
+      <div class="belt-rollers"></div>
+    </div>
+
+    <div class="bins" id="bins"></div>
+
+    <details class="log" open>
+      <summary>Event log <small>(every event fired on the event bus)</small></summary>
+      <ol id="eventLog"></ol>
+    </details>
+  </section>
+
+  <!-- Layer that holds an item while it is being dragged -->
+  <div id="dragLayer"></div>
+
+  <!-- ============ OVERLAYS ============ -->
+  <div id="countdown" class="overlay" hidden><div id="countdownNum" class="count-num">3</div></div>
+
+  <div id="results" class="overlay" hidden>
+    <div class="card center">
+      <h2 id="resultTitle">You win!</h2>
+      <div class="stats">
+        <div><b id="statTime">0s</b><span>Time</span></div>
+        <div><b id="statCorrect">0</b><span>Correct</span></div>
+        <div><b id="statWrong">0</b><span>Wrong</span></div>
+        <div><b id="statMissed">0</b><span>Missed</span></div>
+        <div><b id="statAcc">0%</b><span>Accuracy</span></div>
+      </div>
+      <button id="againBtn" class="primary">Play again</button>
+      <button id="menuBtn" class="secondary">Main menu</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- Served automatically by the Socket.IO server attached in bin/www -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/javascripts/game.js"></script>
+</body>
+</html>
